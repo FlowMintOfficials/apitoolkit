@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QA API Toolkit — cURL to Code, JSON Diff, Assertions</title>
+  <meta name="description" content="A fast, offline QA toolkit: convert cURL to test code, diff JSON API responses, and build assertions for Playwright, REST Assured, Python and more." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true">{ }</span>
+        <div>
+          <p class="brand__name">QA API Toolkit</p>
+          <p class="brand__tag">cURL → code · JSON diff · assertions</p>
+        </div>
+      </div>
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle color theme" title="Toggle theme">
+        <span class="theme-icon theme-icon--dark">◐</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Tools">
+    <button class="tab is-active" role="tab" aria-selected="true" data-tab="curl">cURL → Code</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="diff">JSON Diff</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="assert">Assertion Builder</button>
+  </nav>
+
+  <main id="main">
+    <!-- ============ cURL → Code ============ -->
+    <section class="panel is-active" id="panel-curl" role="tabpanel">
+      <div class="panel__head">
+        <h1>cURL → Code</h1>
+        <p>Paste a <code>curl</code> command and get ready-to-run request code for your stack.</p>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="card__head">
+            <label for="curlInput">cURL command</label>
+            <div class="card__actions">
+              <button class="btn btn--ghost" type="button" data-sample="curl">Load sample</button>
+              <button class="btn btn--ghost" type="button" data-clear="curlInput">Clear</button>
+            </div>
+          </div>
+          <textarea id="curlInput" class="code-input" spellcheck="false" placeholder="curl -X POST https://api.example.com/login -H 'Content-Type: application/json' -d '{&quot;user&quot;:&quot;a&quot;}'"></textarea>
+          <p id="curlError" class="msg msg--error" hidden></p>
+        </div>
+
+        <div class="card">
+          <div class="card__head">
+            <label for="curlLang">Output</label>
+            <div class="card__actions">
+              <select id="curlLang" class="select" aria-label="Target language">
+                <option value="python">Python (requests)</option>
+                <option value="playwright">Playwright (API)</option>
+                <option value="restassured">Java (REST Assured)</option>
+                <option value="fetch">JavaScript (fetch)</option>
+                <option value="httpie">HTTPie</option>
+                <option value="postman">Postman collection</option>
+              </select>
+              <button class="btn" type="button" data-copy="curlOutput">Copy</button>
+            </div>
+          </div>
+          <pre class="code-output"><code id="curlOutput">// Output appears here</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ JSON Diff ============ -->
+    <section class="panel" id="panel-diff" role="tabpanel" hidden>
+      <div class="panel__head">
+        <h1>JSON Diff</h1>
+        <p>Compare two API responses. See exactly what was added, removed, or changed — by path.</p>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="card__head">
+            <label for="diffLeft">Expected / baseline</label>
+            <button class="btn btn--ghost" type="button" data-clear="diffLeft">Clear</button>
+          </div>
+          <textarea id="diffLeft" class="code-input" spellcheck="false" placeholder='{ "id": 1, "name": "Ada" }'></textarea>
+        </div>
+        <div class="card">
+          <div class="card__head">
+            <label for="diffRight">Actual / candidate</label>
+            <div class="card__actions">
+              <button class="btn btn--ghost" type="button" data-sample="diff">Load sample</button>
+              <button class="btn btn--ghost" type="button" data-clear="diffRight">Clear</button>
+            </div>
+          </div>
+          <textarea id="diffRight" class="code-input" spellcheck="false" placeholder='{ "id": 1, "name": "Ada L." }'></textarea>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn" id="diffRun" type="button">Compare</button>
+        <label class="checkline"><input type="checkbox" id="diffIgnoreOrder" /> Ignore array order</label>
+        <span id="diffSummary" class="summary"></span>
+      </div>
+      <p id="diffError" class="msg msg--error" hidden></p>
+      <div id="diffResult" class="diff-result" aria-live="polite"></div>
+    </section>
+
+    <!-- ============ Assertion Builder ============ -->
+    <section class="panel" id="panel-assert" role="tabpanel" hidden>
+      <div class="panel__head">
+        <h1>Assertion Builder</h1>
+        <p>Paste a JSON response, pick the fields that matter, and generate assertions for your framework.</p>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="card__head">
+            <label for="assertInput">JSON response</label>
+            <div class="card__actions">
+              <button class="btn btn--ghost" type="button" data-sample="assert">Load sample</button>
+              <button class="btn btn--ghost" type="button" data-clear="assertInput">Clear</button>
+            </div>
+          </div>
+          <textarea id="assertInput" class="code-input" spellcheck="false" placeholder='{ "status": "ok", "data": { "id": 42 } }'></textarea>
+          <p id="assertError" class="msg msg--error" hidden></p>
+          <button class="btn" id="assertParse" type="button">Parse fields</button>
+        </div>
+
+        <div class="card">
+          <div class="card__head">
+            <label>Fields</label>
+            <span class="hint">Tick fields to assert</span>
+          </div>
+          <div id="assertFields" class="fields"><p class="empty">Parse a response to list its fields.</p></div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <select id="assertLang" class="select" aria-label="Assertion framework">
+          <option value="playwright">Playwright (expect)</option>
+          <option value="restassured">REST Assured (Java)</option>
+          <option value="pytest">Python (pytest + requests)</option>
+          <option value="chai">JavaScript (Chai)</option>
+        </select>
+        <button class="btn" id="assertGen" type="button">Generate</button>
+        <button class="btn btn--ghost" type="button" data-copy="assertOutput">Copy</button>
+      </div>
+      <pre class="code-output"><code id="assertOutput">// Generated assertions appear here</code></pre>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Runs fully in your browser — nothing is sent anywhere. <span class="foot__dot">•</span> QA API Toolkit</p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
