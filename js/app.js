@@ -5,6 +5,10 @@ import { validate, SCHEMA_SAMPLE } from './schema.js';
 import { parseTargets, runBatch, BATCH_SAMPLE } from './batch.js';
 import { decodeJwt, JWT_SAMPLE } from './jwt.js';
 import { convert, nowSnapshot } from './timestamp.js';
+import { ENCODERS, ENCODER_SAMPLE } from './encoder.js';
+import { jsonToYaml, yamlToJson, YAML_SAMPLE } from './yaml.js';
+import { queryJsonPath, JSONPATH_SAMPLE } from './jsonpath.js';
+import { generateMock, MOCK_SAMPLE, MOCK_TOKENS } from './mock.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -33,25 +37,40 @@ function toast(msg) {
 }
 
 /* ------------------------- tabs ------------------------- */
+const TAB_KEY = 'qa-toolkit-tab';
+function activateTab(target, remember = true) {
+  const tab = $(`.nav__item[data-tab="${target}"]`);
+  if (!tab) return;
+  $$('.nav__item').forEach((t) => {
+    const on = t === tab;
+    t.classList.toggle('is-active', on);
+    t.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  $$('.panel').forEach((p) => {
+    const active = p.id === `panel-${target}`;
+    p.classList.toggle('is-active', active);
+    p.hidden = !active;
+  });
+  if (remember) localStorage.setItem(TAB_KEY, target);
+  document.querySelector('.content')?.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 (function tabs() {
   $$('.nav__item').forEach((tab) => {
-    tab.addEventListener('click', () => {
-      $$('.nav__item').forEach((t) => {
-        t.classList.remove('is-active');
-        t.setAttribute('aria-selected', 'false');
-      });
-      tab.classList.add('is-active');
-      tab.setAttribute('aria-selected', 'true');
-      const target = tab.dataset.tab;
-      $$('.panel').forEach((p) => {
-        const active = p.id === `panel-${target}`;
-        p.classList.toggle('is-active', active);
-        p.hidden = !active;
-      });
-      document.querySelector('.content')?.scrollTo({ top: 0, behavior: 'smooth' });
-    });
+    tab.addEventListener('click', () => activateTab(tab.dataset.tab));
   });
+  const saved = localStorage.getItem(TAB_KEY);
+  if (saved && $(`.nav__item[data-tab="${saved}"]`)) activateTab(saved, false);
 })();
+
+// Keyboard: Alt+1..9 jumps between tools.
+document.addEventListener('keydown', (e) => {
+  if (e.altKey && !e.ctrlKey && !e.metaKey && /^[1-9]$/.test(e.key)) {
+    const items = $$('.nav__item');
+    const idx = Number(e.key) - 1;
+    if (items[idx]) { e.preventDefault(); items[idx].click(); }
+  }
+});
 
 /* ------------------------- shared: clear / copy / sample ------------------------- */
 $$('[data-clear]').forEach((btn) => {
@@ -90,6 +109,14 @@ const SAMPLES = {
   },
   batch: () => { $('#batchInput').value = BATCH_SAMPLE; },
   jwt: () => { $('#jwtInput').value = JWT_SAMPLE; runJwt(); },
+  encode: () => { $('#encodeInput').value = ENCODER_SAMPLE; runEncode(); },
+  yaml: () => { $('#yamlYaml').value = YAML_SAMPLE; runYamlToJson(); },
+  jsonpath: () => {
+    $('#jpData').value = JSONPATH_SAMPLE.data;
+    $('#jpPath').value = JSONPATH_SAMPLE.path;
+    runJsonPath();
+  },
+  mock: () => { $('#mockTemplate').value = MOCK_SAMPLE; runMock(); },
 };
 $$('[data-sample]').forEach((btn) => {
   btn.addEventListener('click', () => SAMPLES[btn.dataset.sample]?.());
@@ -384,6 +411,106 @@ function runTs() {
 }
 $('#tsInput').addEventListener('input', debounce(runTs, 200));
 $('#tsNow').addEventListener('click', () => { $('#tsInput').value = String(nowSnapshot().epochSeconds); runTs(); });
+
+/* ============================================================
+   Tool 8: Encoder / Decoder
+   ============================================================ */
+function runEncode() {
+  const err = $('#encodeError');
+  const out = $('#encodeOutput');
+  err.hidden = true;
+  const input = $('#encodeInput').value;
+  if (!input) { out.textContent = '// Output appears here'; return; }
+  const op = ENCODERS[$('#encodeOp').value];
+  try {
+    out.textContent = op.fn(input);
+  } catch (e) {
+    err.textContent = `${op.label} failed: ${e.message}`;
+    err.hidden = false;
+    out.textContent = '// Could not process input';
+  }
+}
+$('#encodeInput').addEventListener('input', debounce(runEncode, 150));
+$('#encodeOp').addEventListener('change', runEncode);
+
+/* ============================================================
+   Tool 9: JSON ⇄ YAML
+   ============================================================ */
+function runJsonToYaml() {
+  const err = $('#yamlError');
+  const summary = $('#yamlSummary');
+  err.hidden = true; summary.textContent = '';
+  const text = $('#yamlJson').value.trim();
+  if (!text) { err.textContent = 'Enter JSON on the left.'; err.hidden = false; return; }
+  let data;
+  try { data = JSON.parse(text); }
+  catch (e) { err.textContent = `Invalid JSON: ${e.message}`; err.hidden = false; return; }
+  $('#yamlYaml').value = jsonToYaml(data);
+  summary.textContent = 'Converted JSON → YAML';
+}
+function runYamlToJson() {
+  const err = $('#yamlError');
+  const summary = $('#yamlSummary');
+  err.hidden = true; summary.textContent = '';
+  const text = $('#yamlYaml').value;
+  if (!text.trim()) { err.textContent = 'Enter YAML on the right.'; err.hidden = false; return; }
+  try {
+    const data = yamlToJson(text);
+    $('#yamlJson').value = JSON.stringify(data, null, 2);
+    summary.textContent = 'Converted YAML → JSON';
+  } catch (e) {
+    err.textContent = `Could not parse YAML: ${e.message}`;
+    err.hidden = false;
+  }
+}
+$('#jsonToYamlBtn').addEventListener('click', runJsonToYaml);
+$('#yamlToJsonBtn').addEventListener('click', runYamlToJson);
+
+/* ============================================================
+   Tool 10: JSONPath Tester
+   ============================================================ */
+function runJsonPath() {
+  const err = $('#jpError');
+  const out = $('#jpOutput');
+  const summary = $('#jpSummary');
+  err.hidden = true; summary.textContent = '';
+  const dataText = $('#jpData').value.trim();
+  const path = $('#jpPath').value.trim();
+  if (!dataText || !path) { out.textContent = '// Provide JSON and a JSONPath expression'; return; }
+  let data;
+  try { data = JSON.parse(dataText); }
+  catch (e) { err.textContent = `Invalid JSON: ${e.message}`; err.hidden = false; return; }
+  let matches;
+  try { matches = queryJsonPath(data, path); }
+  catch (e) { err.textContent = `Bad JSONPath: ${e.message}`; err.hidden = false; return; }
+  out.textContent = matches.length ? JSON.stringify(matches, null, 2) : '// No matches';
+  summary.textContent = `${matches.length} match${matches.length === 1 ? '' : 'es'}`;
+}
+$('#jpRun').addEventListener('click', runJsonPath);
+$('#jpPath').addEventListener('keydown', (e) => { if (e.key === 'Enter') runJsonPath(); });
+
+/* ============================================================
+   Tool 11: Mock Data Generator
+   ============================================================ */
+$('#mockTokens').textContent = 'Tokens: ' + MOCK_TOKENS;
+function runMock() {
+  const err = $('#mockError');
+  const out = $('#mockOutput');
+  const summary = $('#mockSummary');
+  err.hidden = true; summary.textContent = '';
+  const text = $('#mockTemplate').value.trim();
+  if (!text) { out.textContent = '// Provide a template'; return; }
+  const count = Number($('#mockCount').value) || 1;
+  try {
+    out.textContent = generateMock(text, count);
+    summary.textContent = `${Math.max(1, Math.min(1000, count))} rows generated`;
+  } catch (e) {
+    err.textContent = `Template error: ${e.message}`;
+    err.hidden = false;
+    out.textContent = '// Fix the template to generate rows';
+  }
+}
+$('#mockGen').addEventListener('click', runMock);
 
 /* ------------------------- utils ------------------------- */
 function debounce(fn, ms) {

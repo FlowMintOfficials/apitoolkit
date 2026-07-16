@@ -1,6 +1,8 @@
 # QA API Toolkit
 
-A fast, **client-side** toolkit for API testing chores — seven tools in one page. No backend, no build step. Everything runs in your browser (only the Status Checker makes network calls). Open `index.html` (or deploy the folder to any static host / GitHub Pages) and go.
+A fast, **client-side** toolkit for API testing chores — eleven tools in one page. No backend, no build step. Everything runs in your browser (only the Status Checker makes network calls). Open `index.html` (or deploy the folder to any static host / GitHub Pages) and go.
+
+Switch tools from the sidebar, or press **Alt+1…9**. Your last tool and theme are remembered.
 
 ## Tools
 
@@ -37,6 +39,18 @@ Decode a JWT's header and claims locally (nothing is sent anywhere). Interprets 
 ### 7. Timestamp Converter
 Convert epoch seconds/milliseconds or an ISO date into every common format (epoch, ISO, UTC, local, relative, day of week).
 
+### 8. Encoder / Decoder
+Base64, Base64URL, URL-component, and HTML entity encoding/decoding — all UTF-8 safe and reversible.
+
+### 9. JSON ⇄ YAML
+Convert between JSON and YAML in both directions. Handy for config files and API fixtures. (Block-style YAML subset — no anchors/aliases/tags.)
+
+### 10. JSONPath Tester
+Query a JSON document with JSONPath. Supports `$`, `.child`, `['child']`, `[n]` (incl. negative), `[*]`, `..` (recursive descent), and `[?(@.key OP value)]` filters (`== != < <= > >=`).
+
+### 11. Mock Data Generator
+Write a JSON template with `{{tokens}}` and generate up to 1000 rows. Tokens include `uuid`, `index`, `int:1-100`, `float:0-1`, `bool`, `name`, `email`, `phone`, `city`, `country`, `company`, `date`, `datetime`, `pick:a|b|c`, and more. A value that is exactly one token adopts that token's native type (e.g. `"{{int:1-100}}"` → a number).
+
 ## Run locally
 
 ```bash
@@ -53,17 +67,21 @@ Push the folder to a repo and enable Pages on the default branch / root. It's al
 ## Structure
 ```
 qa-api-toolkit/
-├── index.html        # UI shell + seven tool panels
-├── styles.css        # AMOLED dark (default) + light theme
+├── index.html        # UI shell + eleven tool panels
+├── styles.css        # glass UI, animated aurora bg, dark (default) + light theme
 └── js/
-    ├── app.js        # tab routing, theme, copy/clear, wiring
+    ├── app.js        # tab routing, theme, shortcuts, copy/clear, wiring
     ├── curlToCode.js # curl parser + language generators
     ├── jsonDiff.js   # deep JSON diff
     ├── assertions.js # response flattener + assertion generators
     ├── schema.js     # JSON Schema validator (draft-07 subset)
     ├── batch.js      # status/latency batch checker
     ├── jwt.js        # JWT decoder
-    └── timestamp.js  # epoch/date converter
+    ├── timestamp.js  # epoch/date converter
+    ├── encoder.js    # base64 / url / html encode-decode
+    ├── yaml.js       # JSON ⇄ YAML converter
+    ├── jsonpath.js   # JSONPath evaluator
+    └── mock.js       # template-based mock data generator
 ```
 
 ## Privacy

@@ -24,6 +24,11 @@ export function parseTargets(text) {
 }
 
 async function checkOne({ method, url }, timeoutMs) {
+  // Mixed content: an HTTPS page (e.g. GitHub Pages) cannot call http:// URLs.
+  if (typeof location !== 'undefined' && location.protocol === 'https:' && /^http:\/\//i.test(url)) {
+    return { method, url, status: 0, ok: false, ms: 0, error: 'blocked: mixed content (http on https page)' };
+  }
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   const start = performance.now();
