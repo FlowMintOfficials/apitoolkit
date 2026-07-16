@@ -1,6 +1,6 @@
 # QA API Toolkit
 
-A fast, **fully client-side** toolkit for API testing chores. No backend, no build step, no data leaves your browser. Open `index.html` (or deploy the folder to any static host / GitHub Pages) and go.
+A fast, **client-side** toolkit for API testing chores — seven tools in one page. No backend, no build step. Everything runs in your browser (only the Status Checker makes network calls). Open `index.html` (or deploy the folder to any static host / GitHub Pages) and go.
 
 ## Tools
 
@@ -25,6 +25,18 @@ Paste a JSON response, tick the fields that matter, and generate assertions for:
 - Python (`pytest` + `requests`)
 - JavaScript (Chai)
 
+### 4. JSON Schema Validator
+Validate a JSON payload against a JSON Schema (a practical draft-07 subset: `type`, `required`, `properties`, `additionalProperties`, `items`, `enum`/`const`, numeric and string bounds, `pattern`, `format`, `uniqueItems`, and `allOf`/`anyOf`/`oneOf`/`not`). Errors are listed by path.
+
+### 5. Status & Latency Checker
+Paste a list of endpoints (one per line, optional `METHOD` prefix) and get status codes + response times, run with a concurrency cap and configurable timeout. *This is the only tool that makes network requests; cross-origin targets without CORS headers may report as blocked, but timing is still measured.*
+
+### 6. JWT Decoder
+Decode a JWT's header and claims locally (nothing is sent anywhere). Interprets `exp`/`iat`/`nbf` and flags expired / not-yet-valid tokens. Signature is **not** verified.
+
+### 7. Timestamp Converter
+Convert epoch seconds/milliseconds or an ISO date into every common format (epoch, ISO, UTC, local, relative, day of week).
+
 ## Run locally
 
 ```bash
@@ -41,14 +53,18 @@ Push the folder to a repo and enable Pages on the default branch / root. It's al
 ## Structure
 ```
 qa-api-toolkit/
-├── index.html        # UI shell + three tool panels
+├── index.html        # UI shell + seven tool panels
 ├── styles.css        # AMOLED dark (default) + light theme
 └── js/
     ├── app.js        # tab routing, theme, copy/clear, wiring
     ├── curlToCode.js # curl parser + language generators
     ├── jsonDiff.js   # deep JSON diff
-    └── assertions.js # response flattener + assertion generators
+    ├── assertions.js # response flattener + assertion generators
+    ├── schema.js     # JSON Schema validator (draft-07 subset)
+    ├── batch.js      # status/latency batch checker
+    ├── jwt.js        # JWT decoder
+    └── timestamp.js  # epoch/date converter
 ```
 
 ## Privacy
-Everything runs locally in the browser. No requests are made and nothing is stored beyond your theme preference (`localStorage`).
+Everything runs locally in the browser. The only tool that makes network requests is the Status & Latency Checker. Nothing is stored beyond your theme preference (`localStorage`).

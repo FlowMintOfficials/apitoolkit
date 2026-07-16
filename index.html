@@ -6,33 +6,71 @@
   <title>QA API Toolkit — cURL to Code, JSON Diff, Assertions</title>
   <meta name="description" content="A fast, offline QA toolkit: convert cURL to test code, diff JSON API responses, and build assertions for Playwright, REST Assured, Python and more." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="topbar">
-    <div class="topbar__inner">
+  <div class="bg" aria-hidden="true">
+    <div class="bg__grid"></div>
+    <div class="bg__blob bg__blob--1"></div>
+    <div class="bg__blob bg__blob--2"></div>
+    <div class="bg__blob bg__blob--3"></div>
+  </div>
+
+  <div class="app">
+    <aside class="sidebar">
       <div class="brand">
-        <span class="brand__mark" aria-hidden="true">{ }</span>
-        <div>
-          <p class="brand__name">QA API Toolkit</p>
-          <p class="brand__tag">cURL → code · JSON diff · assertions</p>
+        <span class="brand__mark" aria-hidden="true">&lt;/&gt;</span>
+        <div class="brand__text">
+          <p class="brand__name">QA Toolkit</p>
+          <p class="brand__tag">API testing utilities</p>
         </div>
       </div>
-      <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle color theme" title="Toggle theme">
-        <span class="theme-icon theme-icon--dark">◐</span>
-      </button>
-    </div>
-  </header>
 
-  <nav class="tabs" role="tablist" aria-label="Tools">
-    <button class="tab is-active" role="tab" aria-selected="true" data-tab="curl">cURL → Code</button>
-    <button class="tab" role="tab" aria-selected="false" data-tab="diff">JSON Diff</button>
-    <button class="tab" role="tab" aria-selected="false" data-tab="assert">Assertion Builder</button>
-  </nav>
+      <nav class="nav" role="tablist" aria-label="Tools">
+        <button class="nav__item is-active" role="tab" aria-selected="true" data-tab="curl">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+          <span>cURL → Code</span>
+        </button>
+        <button class="nav__item" role="tab" aria-selected="false" data-tab="diff">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"></circle><circle cx="18" cy="18" r="3"></circle><path d="M6 9v6a3 3 0 0 0 3 3h6"></path><path d="M18 15V9a3 3 0 0 0-3-3H9"></path></svg>
+          <span>JSON Diff</span>
+        </button>
+        <button class="nav__item" role="tab" aria-selected="false" data-tab="assert">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+          <span>Assertion Builder</span>
+        </button>
+        <button class="nav__item" role="tab" aria-selected="false" data-tab="schema">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+          <span>Schema Validator</span>
+        </button>
+        <button class="nav__item" role="tab" aria-selected="false" data-tab="batch">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+          <span>Status Checker</span>
+        </button>
+        <button class="nav__item" role="tab" aria-selected="false" data-tab="jwt">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>
+          <span>JWT Decoder</span>
+        </button>
+        <button class="nav__item" role="tab" aria-selected="false" data-tab="ts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          <span>Timestamp</span>
+        </button>
+      </nav>
 
-  <main id="main">
+      <div class="sidebar__foot">
+        <button id="themeToggle" class="theme-btn" type="button" aria-label="Toggle color theme">
+          <svg class="theme-btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></svg>
+          <span>Theme</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="content">
+    <main id="main">
     <!-- ============ cURL → Code ============ -->
     <section class="panel is-active" id="panel-curl" role="tabpanel">
       <div class="panel__head">
@@ -151,11 +189,146 @@
       </div>
       <pre class="code-output"><code id="assertOutput">// Generated assertions appear here</code></pre>
     </section>
+
+    <!-- ============ Schema Validator ============ -->
+    <section class="panel" id="panel-schema" role="tabpanel" hidden>
+      <div class="panel__head">
+        <h1>JSON Schema Validator</h1>
+        <p>Validate a JSON payload against a JSON Schema (draft-07 subset). Great for contract testing.</p>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="card__head">
+            <label for="schemaData">JSON data</label>
+            <div class="card__actions">
+              <button class="btn btn--ghost" type="button" data-sample="schema">Load sample</button>
+              <button class="btn btn--ghost" type="button" data-clear="schemaData">Clear</button>
+            </div>
+          </div>
+          <textarea id="schemaData" class="code-input" spellcheck="false" placeholder='{ "id": 1 }'></textarea>
+        </div>
+        <div class="card">
+          <div class="card__head">
+            <label for="schemaSchema">JSON Schema</label>
+            <button class="btn btn--ghost" type="button" data-clear="schemaSchema">Clear</button>
+          </div>
+          <textarea id="schemaSchema" class="code-input" spellcheck="false" placeholder='{ "type": "object", "required": ["id"] }'></textarea>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn" id="schemaRun" type="button">Validate</button>
+        <span id="schemaSummary" class="summary"></span>
+      </div>
+      <p id="schemaError" class="msg msg--error" hidden></p>
+      <div id="schemaResult" class="diff-result" aria-live="polite"></div>
+    </section>
+
+    <!-- ============ Status Checker ============ -->
+    <section class="panel" id="panel-batch" role="tabpanel" hidden>
+      <div class="panel__head">
+        <h1>Status &amp; Latency Checker</h1>
+        <p>Ping a list of endpoints and see status codes + response times. One URL per line (optional <code>METHOD</code> prefix).</p>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="card__head">
+            <label for="batchInput">Endpoints</label>
+            <div class="card__actions">
+              <button class="btn btn--ghost" type="button" data-sample="batch">Load sample</button>
+              <button class="btn btn--ghost" type="button" data-clear="batchInput">Clear</button>
+            </div>
+          </div>
+          <textarea id="batchInput" class="code-input" spellcheck="false" placeholder="GET https://api.example.com/health&#10;https://api.example.com/users"></textarea>
+        </div>
+        <div class="card">
+          <div class="card__head">
+            <label>Results</label>
+            <span class="hint">status · time</span>
+          </div>
+          <div id="batchResult" class="fields" aria-live="polite"><p class="empty">Run a check to see results.</p></div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn" id="batchRun" type="button">Run checks</button>
+        <label class="checkline">Timeout
+          <select id="batchTimeout" class="select" aria-label="Timeout">
+            <option value="5000">5s</option>
+            <option value="10000" selected>10s</option>
+            <option value="30000">30s</option>
+          </select>
+        </label>
+        <span id="batchSummary" class="summary"></span>
+      </div>
+      <p class="msg" style="color:var(--text-faint)">Note: this tool makes real network requests. Cross-origin targets without CORS headers may show as <em>blocked</em> — timing is still measured.</p>
+    </section>
+
+    <!-- ============ JWT Decoder ============ -->
+    <section class="panel" id="panel-jwt" role="tabpanel" hidden>
+      <div class="panel__head">
+        <h1>JWT Decoder</h1>
+        <p>Decode a JSON Web Token's header and claims. Runs locally — the token never leaves your browser. Signature is not verified.</p>
+      </div>
+
+      <div class="card">
+        <div class="card__head">
+          <label for="jwtInput">Token</label>
+          <div class="card__actions">
+            <button class="btn btn--ghost" type="button" data-sample="jwt">Load sample</button>
+            <button class="btn btn--ghost" type="button" data-clear="jwtInput">Clear</button>
+          </div>
+        </div>
+        <textarea id="jwtInput" class="code-input" style="min-height:110px" spellcheck="false" placeholder="eyJhbGciOi..."></textarea>
+        <p id="jwtError" class="msg msg--error" hidden></p>
+      </div>
+
+      <div id="jwtStatus" class="toolbar"></div>
+      <div class="grid">
+        <div class="card">
+          <div class="card__head"><label>Header</label></div>
+          <pre class="code-output"><code id="jwtHeader">// header</code></pre>
+        </div>
+        <div class="card">
+          <div class="card__head">
+            <label>Payload (claims)</label>
+            <button class="btn btn--ghost" type="button" data-copy="jwtPayload">Copy</button>
+          </div>
+          <pre class="code-output"><code id="jwtPayload">// payload</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Timestamp ============ -->
+    <section class="panel" id="panel-ts" role="tabpanel" hidden>
+      <div class="panel__head">
+        <h1>Timestamp Converter</h1>
+        <p>Convert epoch seconds/milliseconds or an ISO date into every common format.</p>
+      </div>
+
+      <div class="card">
+        <div class="card__head">
+          <label for="tsInput">Epoch or date</label>
+          <div class="card__actions">
+            <button class="btn btn--ghost" type="button" id="tsNow">Use now</button>
+            <button class="btn btn--ghost" type="button" data-clear="tsInput">Clear</button>
+          </div>
+        </div>
+        <input id="tsInput" class="code-input" style="min-height:auto;height:44px" spellcheck="false" placeholder="1516239022  ·  1516239022000  ·  2018-01-18T01:30:22Z" />
+        <p id="tsError" class="msg msg--error" hidden></p>
+      </div>
+
+      <div id="tsResult" class="diff-result" aria-live="polite"></div>
+    </section>
   </main>
 
-  <footer class="foot">
-    <p>Runs fully in your browser — nothing is sent anywhere. <span class="foot__dot">•</span> QA API Toolkit</p>
-  </footer>
+      <footer class="foot">
+        <p>Runs in your browser. Only the Status Checker makes network requests. <span class="foot__dot">•</span> QA API Toolkit</p>
+      </footer>
+    </div>
+  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 

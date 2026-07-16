@@ -1,6 +1,10 @@
 import { parseCurl, generate, CURL_SAMPLE } from './curlToCode.js';
 import { diff, DIFF_SAMPLE } from './jsonDiff.js';
 import { flatten, generateAssertions, ASSERT_SAMPLE } from './assertions.js';
+import { validate, SCHEMA_SAMPLE } from './schema.js';
+import { parseTargets, runBatch, BATCH_SAMPLE } from './batch.js';
+import { decodeJwt, JWT_SAMPLE } from './jwt.js';
+import { convert, nowSnapshot } from './timestamp.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -30,9 +34,9 @@ function toast(msg) {
 
 /* ------------------------- tabs ------------------------- */
 (function tabs() {
-  $$('.tab').forEach((tab) => {
+  $$('.nav__item').forEach((tab) => {
     tab.addEventListener('click', () => {
-      $$('.tab').forEach((t) => {
+      $$('.nav__item').forEach((t) => {
         t.classList.remove('is-active');
         t.setAttribute('aria-selected', 'false');
       });
@@ -44,6 +48,7 @@ function toast(msg) {
         p.classList.toggle('is-active', active);
         p.hidden = !active;
       });
+      document.querySelector('.content')?.scrollTo({ top: 0, behavior: 'smooth' });
     });
   });
 })();
@@ -78,6 +83,13 @@ const SAMPLES = {
     runDiff();
   },
   assert: () => { $('#assertInput').value = ASSERT_SAMPLE; parseAssertFields(); },
+  schema: () => {
+    $('#schemaData').value = SCHEMA_SAMPLE.data;
+    $('#schemaSchema').value = SCHEMA_SAMPLE.schema;
+    runSchema();
+  },
+  batch: () => { $('#batchInput').value = BATCH_SAMPLE; },
+  jwt: () => { $('#jwtInput').value = JWT_SAMPLE; runJwt(); },
 };
 $$('[data-sample]').forEach((btn) => {
   btn.addEventListener('click', () => SAMPLES[btn.dataset.sample]?.());
@@ -209,6 +221,169 @@ function generateAssert() {
 $('#assertParse').addEventListener('click', parseAssertFields);
 $('#assertGen').addEventListener('click', generateAssert);
 $('#assertLang').addEventListener('change', () => { if (currentFields.length) generateAssert(); });
+
+/* ============================================================
+   Tool 4: Schema Validator
+   ============================================================ */
+function runSchema() {
+  const err = $('#schemaError');
+  const result = $('#schemaResult');
+  const summary = $('#schemaSummary');
+  err.hidden = true;
+  result.innerHTML = '';
+  summary.textContent = '';
+
+  const dataText = $('#schemaData').value.trim();
+  const schemaText = $('#schemaSchema').value.trim();
+  if (!dataText || !schemaText) { err.textContent = 'Provide both JSON data and a schema.'; err.hidden = false; return; }
+
+  let data, schema;
+  try { data = parseOrThrow(dataText, 'Data'); schema = parseOrThrow(schemaText, 'Schema'); }
+  catch (e) { err.textContent = e.message; err.hidden = false; return; }
+
+  let errors;
+  try { errors = validate(data, schema); }
+  catch (e) { err.textContent = 'Validation failed: ' + e.message; err.hidden = false; return; }
+
+  if (!errors.length) {
+    result.innerHTML = '<p class="diff-none">✓ Valid — the data matches the schema.</p>';
+    summary.textContent = 'Valid';
+    return;
+  }
+
+  const frag = document.createDocumentFragment();
+  for (const e of errors) {
+    const row = document.createElement('div');
+    row.className = 'diff-row';
+    row.innerHTML =
+      `<span class="diff-tag diff-tag--del">error</span>` +
+      `<span><span class="diff-path">${escapeHtml(e.path)}</span><div class="diff-vals">${escapeHtml(e.message)}</div></span>`;
+    frag.appendChild(row);
+  }
+  result.appendChild(frag);
+  summary.textContent = `${errors.length} error${errors.length > 1 ? 's' : ''}`;
+}
+$('#schemaRun').addEventListener('click', runSchema);
+
+/* ============================================================
+   Tool 5: Status & Latency Checker
+   ============================================================ */
+let batchRunning = false;
+async function runBatchCheck() {
+  if (batchRunning) return;
+  const container = $('#batchResult');
+  const summary = $('#batchSummary');
+  const targets = parseTargets($('#batchInput').value);
+  if (!targets.length) { container.innerHTML = '<p class="empty">Add at least one URL.</p>'; return; }
+
+  batchRunning = true;
+  const btn = $('#batchRun');
+  btn.disabled = true;
+  btn.textContent = 'Running…';
+  container.innerHTML = '';
+  summary.textContent = '';
+
+  const rows = targets.map((t) => {
+    const row = document.createElement('div');
+    row.className = 'field';
+    row.innerHTML =
+      `<span class="field__type" style="color:var(--text-faint)">…</span>` +
+      `<span class="field__path">${escapeHtml(t.method)} ${escapeHtml(t.url)}</span>` +
+      `<span class="field__val">pending</span>`;
+    container.appendChild(row);
+    return row;
+  });
+
+  let ok = 0, fail = 0;
+  await runBatch(targets, {
+    timeoutMs: Number($('#batchTimeout').value),
+    onResult: (r, i) => {
+      const row = rows[i];
+      const good = r.ok;
+      good ? ok++ : fail++;
+      const color = good ? 'var(--add)' : (r.status && r.status >= 400 ? 'var(--chg)' : 'var(--del)');
+      const label = r.error ? r.error : r.status;
+      row.querySelector('.field__type').textContent = good ? '✓' : '✕';
+      row.querySelector('.field__type').style.color = color;
+      row.querySelector('.field__val').innerHTML =
+        `<span style="color:${color};font-weight:600">${escapeHtml(String(label))}</span> · ${r.ms}ms`;
+    },
+  });
+
+  summary.textContent = `${ok} ok · ${fail} failed`;
+  btn.disabled = false;
+  btn.textContent = 'Run checks';
+  batchRunning = false;
+}
+$('#batchRun').addEventListener('click', runBatchCheck);
+
+/* ============================================================
+   Tool 6: JWT Decoder
+   ============================================================ */
+function runJwt() {
+  const err = $('#jwtError');
+  const status = $('#jwtStatus');
+  err.hidden = true;
+  status.innerHTML = '';
+  const token = $('#jwtInput').value.trim();
+  if (!token) { $('#jwtHeader').textContent = '// header'; $('#jwtPayload').textContent = '// payload'; return; }
+
+  let decoded;
+  try { decoded = decodeJwt(token); }
+  catch (e) { err.textContent = e.message; err.hidden = false; return; }
+
+  $('#jwtHeader').textContent = JSON.stringify(decoded.header, null, 2);
+  $('#jwtPayload').textContent = JSON.stringify(decoded.payload, null, 2);
+
+  const badges = [];
+  badges.push(`<span class="summary">alg: <strong>${escapeHtml(String(decoded.alg || '—'))}</strong></span>`);
+  if (decoded.expired === true) badges.push(`<span class="diff-tag diff-tag--del">expired</span>`);
+  else if (decoded.expired === false) badges.push(`<span class="diff-tag diff-tag--add">not expired</span>`);
+  if (decoded.notYetValid) badges.push(`<span class="diff-tag diff-tag--chg">not yet valid (nbf)</span>`);
+  for (const ti of decoded.timeInfo) {
+    badges.push(`<span class="summary" style="margin-left:0">${escapeHtml(ti.label)}: ${escapeHtml(ti.iso)}</span>`);
+  }
+  status.innerHTML = badges.join('');
+}
+$('#jwtInput').addEventListener('input', debounce(runJwt, 200));
+
+/* ============================================================
+   Tool 7: Timestamp Converter
+   ============================================================ */
+const TS_ROWS = [
+  ['Epoch (seconds)', 'epochSeconds'],
+  ['Epoch (millis)', 'epochMillis'],
+  ['ISO 8601 (UTC)', 'iso'],
+  ['UTC string', 'utc'],
+  ['Local', 'localeDate'],
+  ['Day of week', 'dayOfWeek'],
+  ['Relative', 'relative'],
+];
+function runTs() {
+  const err = $('#tsError');
+  const result = $('#tsResult');
+  err.hidden = true;
+  result.innerHTML = '';
+  const val = $('#tsInput').value.trim();
+  if (!val) return;
+
+  let data;
+  try { data = convert(val); }
+  catch (e) { err.textContent = e.message; err.hidden = false; return; }
+
+  const frag = document.createDocumentFragment();
+  for (const [label, key] of TS_ROWS) {
+    const row = document.createElement('div');
+    row.className = 'diff-row';
+    row.innerHTML =
+      `<span class="diff-tag" style="color:var(--accent)">${escapeHtml(label)}</span>` +
+      `<span class="diff-path">${escapeHtml(String(data[key]))}</span>`;
+    frag.appendChild(row);
+  }
+  result.appendChild(frag);
+}
+$('#tsInput').addEventListener('input', debounce(runTs, 200));
+$('#tsNow').addEventListener('click', () => { $('#tsInput').value = String(nowSnapshot().epochSeconds); runTs(); });
 
 /* ------------------------- utils ------------------------- */
 function debounce(fn, ms) {
